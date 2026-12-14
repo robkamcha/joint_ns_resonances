@@ -37,15 +37,8 @@ trigger_time = 1384782888.6
 detectors = ["ET"]
 maximum_frequency = sampling_frequency // 2
 minimum_frequency = 5 
-roll_off = 0.4
-duration = 1500 # s
 post_trigger_duration = 5 #s
 end_time = trigger_time + post_trigger_duration
-start_time = end_time - duration
-
-psd_duration = 32 * duration
-psd_start_time = start_time - psd_duration
-psd_end_time = start_time
 
 with open("population.json", "r") as file:
     population = json.load(file)
@@ -87,6 +80,9 @@ parameter_dict['mass_ratio'] = q_injected
 
 approx_duration = bilby.gw.utils.calculate_time_to_merger(minimum_frequency, mass_1_detector, mass_2_detector, safety = 1.2) # Duration of signal depends on detector frame masses
 duration = np.ceil(approx_duration + 4.) # Should last about ~2 hrs
+
+start_time = end_time - duration
+
 
 print("\n")
 print(f"Approximate duration of signal: {approx_duration:.2f} s, {approx_duration/3600:.2f} hrs")
@@ -194,9 +190,9 @@ priors['luminosity_distance'] = bilby.core.prior.Uniform(
 priors['geocent_time'] = bilby.core.prior.DeltaFunction(
     peak=trigger_time, name='geocent_time')
 priors['ra'] = bilby.core.prior.DeltaFunction(
-    peak=0, name='ra')
+    peak=parameter_dict['ra'], name='ra')
 priors['dec'] = bilby.core.prior.DeltaFunction(
-    peak=0, name='dec')
+    peak=parameter_dict['dec'], name='dec')
 priors['theta_jn'] = bilby.core.prior.Sine(name='theta_jn')
 priors['psi'] = bilby.core.prior.Uniform(
     0, np.pi, name='psi', boundary='periodic')
